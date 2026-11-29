@@ -6,60 +6,130 @@
   <title>PRactice Layers</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
+<body data-theme="glass" data-accent="blue">
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+  </div>
+
   <div class="panel">
     <header class="header">
-      <h1>PRactice Layers</h1>
-      <span class="badge">AE</span>
+      <div class="brand">
+        <div class="logo-dot"></div>
+        <h1>PRactice Layers</h1>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="tools" role="tab" aria-selected="true">Tools</button>
+        <button class="tab" data-tab="customize" role="tab" aria-selected="false">Customize</button>
+      </nav>
     </header>
 
-    <section class="group">
-      <h2>Sequence &amp; Stagger</h2>
-      <div class="row">
-        <label for="staggerFrames">Frames</label>
-        <input id="staggerFrames" type="number" value="5" min="0" max="999" />
-      </div>
-      <div class="btn-grid">
-        <button data-action="sequenceLayers">Sequence</button>
-        <button data-action="staggerLayers">Stagger</button>
-        <button data-action="reverseOrder">Reverse Order</button>
-      </div>
-    </section>
+    <main id="tab-tools" class="tab-content active">
+      <section class="card">
+        <div class="card-head">
+          <h2>Sequence &amp; Stagger</h2>
+          <div class="inline-input">
+            <input id="staggerFrames" type="number" value="5" min="0" max="999" />
+            <span>f</span>
+          </div>
+        </div>
+        <div class="btn-grid">
+          <button class="action-btn" data-action="sequenceLayers">Sequence</button>
+          <button class="action-btn" data-action="staggerLayers">Stagger</button>
+          <button class="action-btn span-2" data-action="reverseOrder">Reverse Layer Order</button>
+        </div>
+      </section>
 
-    <section class="group">
-      <h2>Parent &amp; Null</h2>
-      <div class="btn-grid">
-        <button data-action="parentToNull">Parent to Null</button>
-        <button data-action="unparentSelected">Unparent</button>
-      </div>
-    </section>
+      <section class="card">
+        <div class="card-head">
+          <h2>Parent &amp; Null</h2>
+        </div>
+        <div class="btn-grid">
+          <button class="action-btn primary" data-action="parentToNull">Parent to Null</button>
+          <button class="action-btn" data-action="unparentSelected">Unparent</button>
+        </div>
+      </section>
 
-    <section class="group">
-      <h2>Anchor &amp; Align</h2>
-      <div class="btn-grid">
-        <button data-action="centerAnchor">Center Anchor</button>
-        <button data-action="centerInComp">Center in Comp</button>
-      </div>
-    </section>
+      <section class="card">
+        <div class="card-head">
+          <h2>Anchor &amp; Align</h2>
+        </div>
+        <div class="btn-grid">
+          <button class="action-btn" data-action="centerAnchor">Center Anchor</button>
+          <button class="action-btn" data-action="centerInComp">Center in Comp</button>
+        </div>
+      </section>
 
-    <section class="group">
-      <h2>Trim &amp; Precomp</h2>
-      <div class="btn-grid">
-        <button data-action="trimInToPlayhead">Trim In</button>
-        <button data-action="trimOutToPlayhead">Trim Out</button>
-        <button data-action="precompIndividual">Precomp Each</button>
-      </div>
-    </section>
+      <section class="card">
+        <div class="card-head">
+          <h2>Trim &amp; Precomp</h2>
+        </div>
+        <div class="btn-grid">
+          <button class="action-btn" data-action="trimInToPlayhead">Trim In</button>
+          <button class="action-btn" data-action="trimOutToPlayhead">Trim Out</button>
+          <button class="action-btn span-2" data-action="precompIndividual">Precomp Each Layer</button>
+        </div>
+      </section>
 
-    <section class="group">
-      <h2>Batch Rename</h2>
-      <div class="row">
-        <input id="renamePrefix" type="text" placeholder="Layer_" value="Layer_" />
-        <button data-action="batchRename" class="compact">Rename</button>
-      </div>
-    </section>
+      <section class="card">
+        <div class="card-head">
+          <h2>Batch Rename</h2>
+        </div>
+        <div class="row">
+          <input id="renamePrefix" type="text" placeholder="Layer_" value="Layer_" />
+          <button class="action-btn primary compact" data-action="batchRename">Rename</button>
+        </div>
+      </section>
+    </main>
 
-    <footer id="status" class="status">Ready</footer>
+    <main id="tab-customize" class="tab-content">
+      <section class="card">
+        <div class="card-head">
+          <h2>Surface Style</h2>
+        </div>
+        <div class="segmented" role="group" aria-label="Surface style">
+          <button class="seg-btn active" data-set-theme="glass">Glass</button>
+          <button class="seg-btn" data-set-theme="flat">Flat</button>
+        </div>
+        <p class="hint">Glass uses frosted blur and translucent layers. Flat uses crisp solid surfaces.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Accent Color</h2>
+        </div>
+        <div class="swatches">
+          <button class="swatch active" data-set-accent="blue" style="--sw:#3d8bfd" title="Blue"></button>
+          <button class="swatch" data-set-accent="purple" style="--sw:#8b5cf6" title="Purple"></button>
+          <button class="swatch" data-set-accent="emerald" style="--sw:#10b981" title="Emerald"></button>
+          <button class="swatch" data-set-accent="amber" style="--sw:#f59e0b" title="Amber"></button>
+          <button class="swatch" data-set-accent="rose" style="--sw:#f43f5e" title="Rose"></button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Layout</h2>
+        </div>
+        <label class="toggle-row">
+          <span>Compact density</span>
+          <input id="compactToggle" type="checkbox" />
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-row">
+          <span>Rounded corners</span>
+          <input id="radiusToggle" type="checkbox" checked />
+          <span class="switch"></span>
+        </label>
+      </section>
+
+      <button id="resetPrefs" class="action-btn">Reset to Defaults</button>
+    </main>
+
+    <footer class="status-bar">
+      <span class="status-dot"></span>
+      <span id="status">Ready</span>
+    </footer>
   </div>
 
   <script src="js/CSInterface.js"></script>
