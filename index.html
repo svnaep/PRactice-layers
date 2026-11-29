@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRactice Layers</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="panel">
+    <header class="header">
+      <h1>PRactice Layers</h1>
+      <span class="badge">AE</span>
+    </header>
+
+    <section class="group">
+      <h2>Sequence &amp; Stagger</h2>
+      <div class="row">
+        <label for="staggerFrames">Frames</label>
+        <input id="staggerFrames" type="number" value="5" min="0" max="999" />
+      </div>
+      <div class="btn-grid">
+        <button data-action="sequenceLayers">Sequence</button>
+        <button data-action="staggerLayers">Stagger</button>
+        <button data-action="reverseOrder">Reverse Order</button>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Parent &amp; Null</h2>
+      <div class="btn-grid">
+        <button data-action="parentToNull">Parent to Null</button>
+        <button data-action="unparentSelected">Unparent</button>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Anchor &amp; Align</h2>
+      <div class="btn-grid">
+        <button data-action="centerAnchor">Center Anchor</button>
+        <button data-action="centerInComp">Center in Comp</button>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Trim &amp; Precomp</h2>
+      <div class="btn-grid">
+        <button data-action="trimInToPlayhead">Trim In</button>
+        <button data-action="trimOutToPlayhead">Trim Out</button>
+        <button data-action="precompIndividual">Precomp Each</button>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Batch Rename</h2>
+      <div class="row">
+        <input id="renamePrefix" type="text" placeholder="Layer_" value="Layer_" />
+        <button data-action="batchRename" class="compact">Rename</button>
+      </div>
+    </section>
+
+    <footer id="status" class="status">Ready</footer>
+  </div>
+
+  <script src="js/CSInterface.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
