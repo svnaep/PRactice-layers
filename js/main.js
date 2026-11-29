@@ -1,141 +1,348 @@
 (function () {
-  var csInterface = new CSInterface();
-  var statusEl = document.getElementById("status");
-  var PREFS_KEY = "practice_layers_prefs_v1";
+  var cs = new CSInterface();
+  var statusEl = document.getElementById("statusText");
+  var PREFS_KEY = "pl_prefs_v2";
 
-  var defaults = {
-    theme: "glass",
-    accent: "purple",
-    compact: false,
-    rounded: true
+  /* ── DEFAULT PREFS ── */
+  var DEFAULTS = {
+    theme:    "dark",
+    accent:   "indigo",
+    grad:     "default",
+    compact:  false,
+    desc:     true,
+    rounded:  true,
+    anim:     true,
+    glow:     true,
+    iconmode: "emoji",
+    activeCat:"layer"
   };
 
+  /* ── TOOL CATALOG ── */
+  var TOOLS = {
+    layer: {
+      title: "Layer Tools",
+      cls:   "c-layer",
+      items: [
+        { name:"Adjustment Layer", desc:"Non-destructive colour/fx layer", icon:"🎚", badge:"ADJ", action:"createAdjustment" },
+        { name:"Null Object",      desc:"Invisible control / parent layer", icon:"⊕", badge:"NUL", action:"createNull" },
+        { name:"Solid Layer",      desc:"New solid colour layer",           icon:"▬", badge:"SOL", action:"createSolid" },
+        { name:"Shape Layer",      desc:"New vector shape layer",           icon:"◇", badge:"SHA", action:"createShape" },
+        { name:"Text Layer",       desc:"New editable text layer",          icon:"T", badge:"TXT", action:"createText" }
+      ]
+    },
+    "3d": {
+      title: "3D Objects",
+      cls:   "c-3d",
+      items: [
+        { name:"Camera",         desc:"Add a new camera to comp",    icon:"🎥", badge:"CAM", action:"createCamera" },
+        { name:"Light",          desc:"Add a new light to comp",     icon:"💡", badge:"LGT", action:"createLight" },
+        { name:"Freeze Frame",   desc:"Time-remap & hold at playhead", icon:"⏸", badge:"FRZ", action:"freezeFrame" },
+        { name:"Fit to Comp",    desc:"Scale layer to fill comp",    icon:"⤢",  badge:"FIT", action:"fitToComp" }
+      ]
+    },
+    fx: {
+      title: "Quick Effects",
+      cls:   "c-fx",
+      items: [
+        { name:"Fill",           desc:"Solid colour fill effect",         icon:"🎨", badge:"FILL", action:"fxFill" },
+        { name:"Tint",           desc:"Two-colour tint effect",           icon:"🖌", badge:"TINT", action:"fxTint" },
+        { name:"Gaussian Blur",  desc:"Blur effect (repeat edge fix)",    icon:"〰", badge:"BLUR", action:"fxBlur" },
+        { name:"Hue / Saturation", desc:"Shift hue, sat, lightness",     icon:"🌈", badge:"HUE",  action:"fxHueSat" },
+        { name:"Curves",         desc:"RGB / channel curves",             icon:"〜", badge:"CURV", action:"fxCurves" },
+        { name:"Lumetri Color",  desc:"Full colour-grade suite",          icon:"🎞", badge:"LUM",  action:"fxLumetri" },
+        { name:"Drop Shadow",    desc:"Classic drop shadow",              icon:"◼", badge:"DSH",  action:"fxDropShadow" },
+        { name:"Motion Tile",    desc:"Mirror / tile edges",              icon:"⊞", badge:"MIR",  action:"fxMirror" }
+      ]
+    },
+    time: {
+      title: "Time & Sequence",
+      cls:   "c-time",
+      items: [
+        { name:"Sequence Layers", desc:"Place layers end-to-end",          icon:"⏭", badge:"SEQ", action:"sequenceLayers" },
+        { name:"Stagger Layers",  desc:"Offset each layer by N frames",    icon:"≋",  badge:"STG", action:"runStagger" },
+        { name:"Reverse Order",   desc:"Flip layer stack order",           icon:"⇅",  badge:"REV", action:"reverseOrder" },
+        { name:"Trim In",         desc:"Set in-point to playhead",         icon:"⬥",  badge:"IN",  action:"trimInToPlayhead" },
+        { name:"Trim Out",        desc:"Set out-point to playhead",        icon:"⬦",  badge:"OUT", action:"trimOutToPlayhead" }
+      ]
+    },
+    align: {
+      title: "Align & Transform",
+      cls:   "c-align",
+      items: [
+        { name:"Center Anchor",   desc:"Move anchor to layer centre",      icon:"⊙",  badge:"ANC", action:"centerAnchor" },
+        { name:"Center in Comp",  desc:"Move layer to comp centre",        icon:"⊡",  badge:"CTR", action:"centerInComp" },
+        { name:"Parent to Null",  desc:"Create null, parent selection",    icon:"⤴",  badge:"PNL", action:"parentToNull" },
+        { name:"Unparent",        desc:"Remove parent from selection",     icon:"⤵",  badge:"UNP", action:"unparentSelected" },
+        { name:"Precomp Each",    desc:"Pre-compose each layer separately",icon:"⧉",  badge:"PCE", action:"precompIndividual" },
+        { name:"Batch Rename",    desc:"Rename selection with prefix",     icon:"✏",  badge:"REN", action:"runRename" }
+      ]
+    }
+  };
+
+  /* ── LOAD / SAVE PREFS ── */
   function loadPrefs() {
-    try {
-      var raw = localStorage.getItem(PREFS_KEY);
-      if (!raw) return Object.assign({}, defaults);
-      return Object.assign({}, defaults, JSON.parse(raw));
-    } catch (e) {
-      return Object.assign({}, defaults);
-    }
+    try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(PREFS_KEY))); }
+    catch (e) { return Object.assign({}, DEFAULTS); }
   }
-
-  function savePrefs(prefs) {
-    try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-    } catch (e) {}
-  }
-
-  function applyPrefs(prefs) {
-    document.body.setAttribute("data-theme", prefs.theme);
-    document.body.setAttribute("data-accent", prefs.accent);
-    document.body.classList.toggle("compact", !!prefs.compact);
-    document.body.classList.toggle("sharp", !prefs.rounded);
-
-    var themeBtns = document.querySelectorAll("[data-set-theme]");
-    for (var i = 0; i < themeBtns.length; i++) {
-      themeBtns[i].classList.toggle("active", themeBtns[i].getAttribute("data-set-theme") === prefs.theme);
-    }
-
-    var swatches = document.querySelectorAll("[data-set-accent]");
-    for (var j = 0; j < swatches.length; j++) {
-      swatches[j].classList.toggle("active", swatches[j].getAttribute("data-set-accent") === prefs.accent);
-    }
-
-    document.getElementById("compactToggle").checked = !!prefs.compact;
-    document.getElementById("radiusToggle").checked = !!prefs.rounded;
+  function savePrefs() {
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
   }
 
   var prefs = loadPrefs();
-  applyPrefs(prefs);
 
-  // Tab switching
-  var tabBtns = document.querySelectorAll(".tab[data-tab]");
-  for (var t = 0; t < tabBtns.length; t++) {
-    tabBtns[t].addEventListener("click", function () {
-      var target = this.getAttribute("data-tab");
-      for (var i = 0; i < tabBtns.length; i++) {
-        var active = tabBtns[i].getAttribute("data-tab") === target;
-        tabBtns[i].classList.toggle("active", active);
-        tabBtns[i].setAttribute("aria-selected", active ? "true" : "false");
-      }
-      var contents = document.querySelectorAll(".tab-content");
-      for (var j = 0; j < contents.length; j++) {
-        contents[j].classList.toggle("active", contents[j].id === "tab-" + target);
-      }
-    });
+  /* ── APPLY PREFS ── */
+  function applyPrefs() {
+    document.body.setAttribute("data-theme",    prefs.theme);
+    document.body.setAttribute("data-accent",   prefs.accent);
+    document.body.setAttribute("data-grad",     prefs.grad);
+    document.body.setAttribute("data-iconmode", prefs.iconmode);
+    document.body.classList.toggle("compact",  prefs.compact);
+    document.body.classList.toggle("nodesc",   !prefs.desc);
+    document.body.classList.toggle("sharp",    !prefs.rounded);
+    document.body.classList.toggle("anim",     prefs.anim);
+    document.body.classList.toggle("no-glow",  !prefs.glow);
+
+    // sync style-tab toggles
+    var cToggle = document.getElementById("compactToggle");
+    var dToggle = document.getElementById("descToggle");
+    var rToggle = document.getElementById("roundedToggle");
+    var aToggle = document.getElementById("animToggle");
+    var gToggle = document.getElementById("glowToggle");
+    if (cToggle) cToggle.checked = prefs.compact;
+    if (dToggle) dToggle.checked = prefs.desc;
+    if (rToggle) rToggle.checked = prefs.rounded;
+    if (aToggle) aToggle.checked = prefs.anim;
+    if (gToggle) gToggle.checked = prefs.glow;
+
+    // sync seg/swatch active states
+    syncActive("[data-set-theme]",    "data-set-theme",    prefs.theme);
+    syncActive("[data-set-accent]",   "data-set-accent",   prefs.accent);
+    syncActive("[data-set-grad]",     "data-set-grad",     prefs.grad);
+    syncActive("[data-set-iconmode]", "data-set-iconmode", prefs.iconmode);
   }
 
-  // Customization controls
-  var themeBtns = document.querySelectorAll("[data-set-theme]");
-  for (var i = 0; i < themeBtns.length; i++) {
-    themeBtns[i].addEventListener("click", function () {
-      prefs.theme = this.getAttribute("data-set-theme");
-      savePrefs(prefs);
-      applyPrefs(prefs);
-    });
+  function syncActive(selector, attr, value) {
+    var els = document.querySelectorAll(selector);
+    for (var i = 0; i < els.length; i++) {
+      els[i].classList.toggle("active", els[i].getAttribute(attr) === value);
+    }
   }
 
-  var swatches = document.querySelectorAll("[data-set-accent]");
-  for (var j = 0; j < swatches.length; j++) {
-    swatches[j].addEventListener("click", function () {
-      prefs.accent = this.getAttribute("data-set-accent");
-      savePrefs(prefs);
-      applyPrefs(prefs);
-    });
+  applyPrefs();
+
+  /* ── TAB SWITCHING ── */
+  function switchView(id) {
+    var views = document.querySelectorAll(".app-view");
+    for (var i = 0; i < views.length; i++) {
+      views[i].classList.toggle("active", views[i].id === "app-" + id);
+    }
+    // sync tab pills in both views
+    var pills = document.querySelectorAll(".tab-pill[data-switch]");
+    for (var j = 0; j < pills.length; j++) {
+      pills[j].classList.toggle("active", pills[j].getAttribute("data-switch") === id);
+    }
   }
 
-  document.getElementById("compactToggle").addEventListener("change", function () {
-    prefs.compact = this.checked;
-    savePrefs(prefs);
-    applyPrefs(prefs);
+  document.addEventListener("click", function (e) {
+    var sw = e.target.closest("[data-switch]");
+    if (sw) switchView(sw.getAttribute("data-switch"));
   });
 
-  document.getElementById("radiusToggle").addEventListener("change", function () {
-    prefs.rounded = this.checked;
-    savePrefs(prefs);
-    applyPrefs(prefs);
-  });
+  /* ── CATEGORY NAV ── */
+  var catBtns = document.querySelectorAll(".cat-btn[data-cat]");
 
-  document.getElementById("resetPrefs").addEventListener("click", function () {
-    prefs = Object.assign({}, defaults);
-    savePrefs(prefs);
-    applyPrefs(prefs);
-    statusEl.textContent = "Appearance reset to defaults.";
-  });
-
-  // ExtendScript calls
-  function evalScript(scriptCall, label) {
-    statusEl.textContent = "Running " + label + "...";
-    csInterface.evalScript(scriptCall, function (result) {
-      statusEl.textContent = result || "Done";
-    });
-  }
-
-  var anchorBtns = document.querySelectorAll("[data-anchor]");
-  for (var a = 0; a < anchorBtns.length; a++) {
-    anchorBtns[a].addEventListener("click", function () {
-      var pos = this.getAttribute("data-anchor");
-      evalScript('PRacticeLayers.setAnchor("' + pos + '")', "Anchor " + pos.toUpperCase());
-    });
-  }
-
-  var actionBtns = document.querySelectorAll("[data-action]");
-  for (var k = 0; k < actionBtns.length; k++) {
-    actionBtns[k].addEventListener("click", function () {
-      var action = this.getAttribute("data-action");
-      var scriptCall = "";
-      if (action === "staggerLayers") {
-        var frames = parseInt(document.getElementById("staggerFrames").value, 10) || 0;
-        scriptCall = "PRacticeLayers.staggerLayers(" + frames + ")";
-      } else if (action === "batchRename") {
-        var prefix = document.getElementById("renamePrefix").value || "Layer_";
-        var escaped = prefix.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-        scriptCall = 'PRacticeLayers.batchRename("' + escaped + '")';
+  function switchCat(cat) {
+    prefs.activeCat = cat;
+    savePrefs();
+    for (var i = 0; i < catBtns.length; i++) {
+      var active = catBtns[i].getAttribute("data-cat") === cat;
+      catBtns[i].classList.toggle("active", active);
+      // remove old c-* active class then re-add correct one
+      if (active) {
+        catBtns[i].className = catBtns[i].className.replace(/ active/g, "");
+        catBtns[i].classList.add("active");
       } else {
-        scriptCall = "PRacticeLayers." + action + "()";
+        catBtns[i].classList.remove("active");
       }
-      evalScript(scriptCall, action);
+    }
+    renderTools(cat);
+  }
+
+  for (var i = 0; i < catBtns.length; i++) {
+    catBtns[i].addEventListener("click", (function (btn) {
+      return function () { switchCat(btn.getAttribute("data-cat")); };
+    })(catBtns[i]));
+  }
+
+  /* ── RENDER TOOL LIST ── */
+  function renderTools(cat, filter) {
+    var cat_data = TOOLS[cat];
+    if (!cat_data) return;
+    var titleEl = document.getElementById("catTitle");
+    if (titleEl) {
+      titleEl.textContent = cat_data.title;
+      titleEl.className = "section-title " + cat_data.cls;
+    }
+    var list = document.getElementById("toolList");
+    if (!list) return;
+    list.innerHTML = "";
+    var items = cat_data.items;
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      if (filter && item.name.toLowerCase().indexOf(filter) === -1 &&
+          item.badge.toLowerCase().indexOf(filter) === -1) continue;
+
+      if (i > 0) {
+        var sep = document.createElement("div");
+        sep.className = "tool-row-sep";
+        list.appendChild(sep);
+      }
+
+      var row = document.createElement("div");
+      row.className = "tool-row " + cat_data.cls;
+      row.setAttribute("data-action", item.action);
+      row.innerHTML =
+        '<div class="tool-icon-wrap ' + cat_data.cls + '">' + item.icon + '</div>' +
+        '<div class="tool-info">' +
+          '<div class="tool-name">' + item.name + '</div>' +
+          '<div class="tool-desc">' + item.desc + '</div>' +
+        '</div>' +
+        '<span class="tool-badge ' + cat_data.cls + '">' + item.badge + '</span>';
+      list.appendChild(row);
+    }
+  }
+
+  renderTools(prefs.activeCat);
+
+  /* ── SEARCH ── */
+  var searchInput = document.getElementById("searchInput");
+  if (searchInput) {
+    searchInput.addEventListener("input", function () {
+      var val = this.value.trim().toLowerCase();
+      if (!val) { renderTools(prefs.activeCat); return; }
+      // search across all categories
+      var list = document.getElementById("toolList");
+      if (!list) return;
+      var titleEl = document.getElementById("catTitle");
+      if (titleEl) { titleEl.textContent = "Search Results"; titleEl.className = "section-title"; }
+      list.innerHTML = "";
+      var first = true;
+      var cats = Object.keys(TOOLS);
+      for (var c = 0; c < cats.length; c++) {
+        var cat_data = TOOLS[cats[c]];
+        for (var t = 0; t < cat_data.items.length; t++) {
+          var item = cat_data.items[t];
+          if (item.name.toLowerCase().indexOf(val) === -1 &&
+              item.badge.toLowerCase().indexOf(val) === -1 &&
+              item.desc.toLowerCase().indexOf(val) === -1) continue;
+          if (!first) {
+            var sep = document.createElement("div");
+            sep.className = "tool-row-sep";
+            list.appendChild(sep);
+          }
+          first = false;
+          var row = document.createElement("div");
+          row.className = "tool-row " + cat_data.cls;
+          row.setAttribute("data-action", item.action);
+          row.innerHTML =
+            '<div class="tool-icon-wrap ' + cat_data.cls + '">' + item.icon + '</div>' +
+            '<div class="tool-info">' +
+              '<div class="tool-name">' + item.name + '</div>' +
+              '<div class="tool-desc">' + item.desc + '</div>' +
+            '</div>' +
+            '<span class="tool-badge ' + cat_data.cls + '">' + item.badge + '</span>';
+          list.appendChild(row);
+        }
+      }
+      if (first) {
+        list.innerHTML = '<div style="padding:14px 10px;text-align:center;color:#2d3758;font-size:11px;font-family:monospace;">no results for "' + val + '"</div>';
+      }
     });
   }
+
+  /* ── ACTION DISPATCHER ── */
+  function runAction(action) {
+    var sc = "";
+    if (action === "runStagger") {
+      var frames = 5; // default
+      sc = "PRacticeLayers.staggerLayers(" + frames + ")";
+    } else if (action === "runRename") {
+      sc = 'PRacticeLayers.batchRename("Layer_")';
+    } else if (action === "setAnchor") {
+      sc = 'PRacticeLayers.setAnchor("mc")';
+    } else {
+      sc = "PRacticeLayers." + action + "()";
+    }
+    setStatus("Running " + action + "…");
+    cs.evalScript(sc, function (r) { setStatus(r || "Done"); });
+  }
+
+  function setStatus(msg) {
+    if (statusEl) statusEl.textContent = msg;
+  }
+
+  /* ── DELEGATED CLICK HANDLER ── */
+  document.addEventListener("click", function (e) {
+    // anchor cells
+    var ac = e.target.closest(".a-cell[data-anchor]");
+    if (ac) {
+      var cells = document.querySelectorAll(".a-cell");
+      for (var i = 0; i < cells.length; i++) cells[i].classList.remove("on");
+      ac.classList.add("on");
+      var pos = ac.getAttribute("data-anchor");
+      setStatus("Setting anchor: " + pos.toUpperCase());
+      cs.evalScript('PRacticeLayers.setAnchor("' + pos + '")', function (r) { setStatus(r || "Done"); });
+      return;
+    }
+    // tool rows
+    var tr = e.target.closest(".tool-row[data-action]");
+    if (tr) { runAction(tr.getAttribute("data-action")); return; }
+    // strip pills
+    var sp = e.target.closest(".strip-pill[data-action]");
+    if (sp) { runAction(sp.getAttribute("data-action")); return; }
+    // hero buttons
+    var hb = e.target.closest(".hero-mini-btn[data-action]");
+    if (hb) { runAction(hb.getAttribute("data-action")); return; }
+  });
+
+  /* ── STYLE TAB CONTROLS ── */
+  function bindStyleControl(selector, attr, prefKey) {
+    document.addEventListener("click", function (e) {
+      var el = e.target.closest(selector + "[" + attr + "]");
+      if (!el) return;
+      prefs[prefKey] = el.getAttribute(attr);
+      savePrefs(); applyPrefs();
+    });
+  }
+
+  bindStyleControl("[data-set-theme]",    "data-set-theme",    "theme");
+  bindStyleControl("[data-set-accent]",   "data-set-accent",   "accent");
+  bindStyleControl("[data-set-grad]",     "data-set-grad",     "grad");
+  bindStyleControl("[data-set-iconmode]", "data-set-iconmode", "iconmode");
+
+  function bindToggle(id, prefKey) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("change", function () {
+      prefs[prefKey] = this.checked;
+      savePrefs(); applyPrefs();
+    });
+  }
+
+  bindToggle("compactToggle", "compact");
+  bindToggle("descToggle",    "desc");
+  bindToggle("roundedToggle", "rounded");
+  bindToggle("animToggle",    "anim");
+  bindToggle("glowToggle",    "glow");
+
+  var resetBtn = document.getElementById("resetPrefs");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function () {
+      prefs = Object.assign({}, DEFAULTS);
+      savePrefs(); applyPrefs();
+      renderTools(prefs.activeCat);
+      setStatus("Preferences reset to defaults.");
+    });
+  }
+
 })();
