@@ -5,7 +5,7 @@
 
   var defaults = {
     theme: "glass",
-    accent: "blue",
+    accent: "purple",
     compact: false,
     rounded: true
   };
@@ -104,30 +104,38 @@
     statusEl.textContent = "Appearance reset to defaults.";
   });
 
-  // ExtendScript actions
-  function runAction(action) {
-    var scriptCall = "";
-    if (action === "staggerLayers") {
-      var frames = parseInt(document.getElementById("staggerFrames").value, 10) || 0;
-      scriptCall = "PRacticeLayers.staggerLayers(" + frames + ")";
-    } else if (action === "batchRename") {
-      var prefix = document.getElementById("renamePrefix").value || "Layer_";
-      var escaped = prefix.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-      scriptCall = 'PRacticeLayers.batchRename("' + escaped + '")';
-    } else {
-      scriptCall = "PRacticeLayers." + action + "()";
-    }
-
-    statusEl.textContent = "Running " + action + "...";
+  // ExtendScript calls
+  function evalScript(scriptCall, label) {
+    statusEl.textContent = "Running " + label + "...";
     csInterface.evalScript(scriptCall, function (result) {
       statusEl.textContent = result || "Done";
     });
   }
 
-  var actionBtns = document.querySelectorAll("button[data-action]");
+  var anchorBtns = document.querySelectorAll("[data-anchor]");
+  for (var a = 0; a < anchorBtns.length; a++) {
+    anchorBtns[a].addEventListener("click", function () {
+      var pos = this.getAttribute("data-anchor");
+      evalScript('PRacticeLayers.setAnchor("' + pos + '")', "Anchor " + pos.toUpperCase());
+    });
+  }
+
+  var actionBtns = document.querySelectorAll("[data-action]");
   for (var k = 0; k < actionBtns.length; k++) {
     actionBtns[k].addEventListener("click", function () {
-      runAction(this.getAttribute("data-action"));
+      var action = this.getAttribute("data-action");
+      var scriptCall = "";
+      if (action === "staggerLayers") {
+        var frames = parseInt(document.getElementById("staggerFrames").value, 10) || 0;
+        scriptCall = "PRacticeLayers.staggerLayers(" + frames + ")";
+      } else if (action === "batchRename") {
+        var prefix = document.getElementById("renamePrefix").value || "Layer_";
+        var escaped = prefix.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+        scriptCall = 'PRacticeLayers.batchRename("' + escaped + '")';
+      } else {
+        scriptCall = "PRacticeLayers." + action + "()";
+      }
+      evalScript(scriptCall, action);
     });
   }
 })();
