@@ -5,16 +5,20 @@
 
   /* ── DEFAULT PREFS ── */
   var DEFAULTS = {
-    theme:    "dark",
-    accent:   "indigo",
-    grad:     "default",
-    compact:  false,
-    desc:     true,
-    rounded:  true,
-    anim:     true,
-    glow:     true,
-    iconmode: "emoji",
-    activeCat:"layer"
+    surface:       "glass",
+    theme:         "dark",
+    accent:        "indigo",
+    grad:          "default",
+    customAccent:  null,
+    customBg:      null,
+    customSurface: null,
+    compact:       false,
+    desc:          true,
+    rounded:       true,
+    anim:          true,
+    glow:          true,
+    iconmode:      "emoji",
+    activeCat:     "layer"
   };
 
   /* ── TOOL CATALOG ── */
@@ -92,6 +96,7 @@
 
   /* ── APPLY PREFS ── */
   function applyPrefs() {
+    document.body.setAttribute("data-surface",  prefs.surface);
     document.body.setAttribute("data-theme",    prefs.theme);
     document.body.setAttribute("data-accent",   prefs.accent);
     document.body.setAttribute("data-grad",     prefs.grad);
@@ -101,6 +106,25 @@
     document.body.classList.toggle("sharp",    !prefs.rounded);
     document.body.classList.toggle("anim",     prefs.anim);
     document.body.classList.toggle("no-glow",  !prefs.glow);
+
+    var rootStyle = document.documentElement.style;
+    if (prefs.customAccent) {
+      rootStyle.setProperty("--ac", prefs.customAccent);
+    } else {
+      rootStyle.removeProperty("--ac");
+    }
+    if (prefs.customBg) {
+      rootStyle.setProperty("--bg", prefs.customBg);
+    } else {
+      rootStyle.removeProperty("--bg");
+    }
+    if (prefs.customSurface) {
+      rootStyle.setProperty("--bg-deep", prefs.customSurface);
+      rootStyle.setProperty("--surface", prefs.customSurface);
+    } else {
+      rootStyle.removeProperty("--bg-deep");
+      rootStyle.removeProperty("--surface");
+    }
 
     // sync style-tab toggles
     var cToggle = document.getElementById("compactToggle");
@@ -114,9 +138,27 @@
     if (aToggle) aToggle.checked = prefs.anim;
     if (gToggle) gToggle.checked = prefs.glow;
 
+    // sync custom color inputs
+    var caEl = document.getElementById("customAccent");
+    var cbEl = document.getElementById("customBg");
+    var csEl = document.getElementById("customSurface");
+    var caHex = document.getElementById("customAccentHex");
+    var cbHex = document.getElementById("customBgHex");
+    var csHex = document.getElementById("customSurfaceHex");
+    var acVal = prefs.customAccent || "#818cf8";
+    var bgVal = prefs.customBg || "#0e1117";
+    var sfVal = prefs.customSurface || "#080b12";
+    if (caEl) caEl.value = acVal;
+    if (cbEl) cbEl.value = bgVal;
+    if (csEl) csEl.value = sfVal;
+    if (caHex) caHex.textContent = acVal;
+    if (cbHex) cbHex.textContent = bgVal;
+    if (csHex) csHex.textContent = sfVal;
+
     // sync seg/swatch active states
+    syncActive("[data-set-surface]",  "data-set-surface",  prefs.surface);
     syncActive("[data-set-theme]",    "data-set-theme",    prefs.theme);
-    syncActive("[data-set-accent]",   "data-set-accent",   prefs.accent);
+    syncActive("[data-set-accent]",   "data-set-accent",   prefs.customAccent ? "" : prefs.accent);
     syncActive("[data-set-grad]",     "data-set-grad",     prefs.grad);
     syncActive("[data-set-iconmode]", "data-set-iconmode", prefs.iconmode);
   }
@@ -306,19 +348,39 @@
   });
 
   /* ── STYLE TAB CONTROLS ── */
-  function bindStyleControl(selector, attr, prefKey) {
+  function bindStyleControl(selector, attr, prefKey, onPick) {
     document.addEventListener("click", function (e) {
       var el = e.target.closest(selector + "[" + attr + "]");
       if (!el) return;
       prefs[prefKey] = el.getAttribute(attr);
+      if (onPick) onPick();
       savePrefs(); applyPrefs();
     });
   }
 
-  bindStyleControl("[data-set-theme]",    "data-set-theme",    "theme");
-  bindStyleControl("[data-set-accent]",   "data-set-accent",   "accent");
+  bindStyleControl("[data-set-surface]",  "data-set-surface",  "surface");
+  bindStyleControl("[data-set-theme]",    "data-set-theme",    "theme", function () {
+    prefs.customBg = null;
+    prefs.customSurface = null;
+  });
+  bindStyleControl("[data-set-accent]",   "data-set-accent",   "accent", function () {
+    prefs.customAccent = null;
+  });
   bindStyleControl("[data-set-grad]",     "data-set-grad",     "grad");
   bindStyleControl("[data-set-iconmode]", "data-set-iconmode", "iconmode");
+
+  function bindColorPicker(id, prefKey) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", function () {
+      prefs[prefKey] = this.value;
+      savePrefs(); applyPrefs();
+    });
+  }
+
+  bindColorPicker("customAccent",  "customAccent");
+  bindColorPicker("customBg",      "customBg");
+  bindColorPicker("customSurface", "customSurface");
 
   function bindToggle(id, prefKey) {
     var el = document.getElementById(id);

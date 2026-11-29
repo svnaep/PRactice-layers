@@ -6,7 +6,11 @@
   <title>PRactice Layers</title>
   <link rel="stylesheet" href="css/style.css"/>
 </head>
-<body>
+<body data-surface="glass">
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+  </div>
 
   <!-- ══ TOOLS TAB ══ -->
   <div id="app-tools" class="app-view active">
@@ -29,7 +33,7 @@
           </svg>
           <div>
             <div class="brand-name">PRactice Layers</div>
-            <div class="brand-ver">AE EXTENSION  •  v1.3</div>
+            <div class="brand-ver">AE EXTENSION  •  v1.4</div>
           </div>
         </div>
         <div class="tab-pills">
@@ -142,7 +146,7 @@
           </svg>
           <div>
             <div class="brand-name">PRactice Layers</div>
-            <div class="brand-ver">AE EXTENSION  •  v1.3</div>
+            <div class="brand-ver">AE EXTENSION  •  v1.4</div>
           </div>
         </div>
         <div class="tab-pills">
@@ -153,6 +157,14 @@
     </div>
 
     <div class="style-content">
+
+      <div class="style-section">
+        <div class="style-label">Surface Style</div>
+        <div class="segmented" data-cols="2">
+          <button class="seg active" data-set-surface="glass">Glass</button>
+          <button class="seg" data-set-surface="flat">Flat</button>
+        </div>
+      </div>
 
       <div class="style-section">
         <div class="style-label">Theme</div>
@@ -172,6 +184,33 @@
           <button class="swatch" data-set-accent="rose" style="--sw:#fb7185" title="Rose"></button>
           <button class="swatch" data-set-accent="amber" style="--sw:#fbbf24" title="Amber"></button>
           <button class="swatch" data-set-accent="violet" style="--sw:#a78bfa" title="Violet"></button>
+        </div>
+      </div>
+
+      <div class="style-section">
+        <div class="style-label">Custom Colors</div>
+        <div class="color-picker-list">
+          <label class="color-row">
+            <span>Custom Accent</span>
+            <div class="color-ctrl">
+              <span id="customAccentHex" class="color-hex">#818cf8</span>
+              <input id="customAccent" type="color" value="#818cf8"/>
+            </div>
+          </label>
+          <label class="color-row">
+            <span>Background</span>
+            <div class="color-ctrl">
+              <span id="customBgHex" class="color-hex">#0e1117</span>
+              <input id="customBg" type="color" value="#0e1117"/>
+            </div>
+          </label>
+          <label class="color-row">
+            <span>Panel Surface</span>
+            <div class="color-ctrl">
+              <span id="customSurfaceHex" class="color-hex">#080b12</span>
+              <input id="customSurface" type="color" value="#080b12"/>
+            </div>
+          </label>
         </div>
       </div>
 
@@ -236,7 +275,7 @@
     <div class="status-right">
       <span>AE 2024</span>
       <span class="status-sep">│</span>
-      <span>v1.3</span>
+      <span>v1.4</span>
     </div>
   </div>
 
